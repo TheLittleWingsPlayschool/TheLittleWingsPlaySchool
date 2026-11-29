@@ -693,6 +693,12 @@
               <input type="tel" id="phone" class="form-control" placeholder="10-digit mobile number" required>
             </div>
 
+            <!-- Spam trap for the dashboard (keep hidden; real visitors never see or fill it) -->
+            <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+              <label for="lw-website">Leave this empty</label>
+              <input type="text" id="lw-website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
             <button type="submit" class="btn btn-whatsapp" style="width: 100%; justify-content: center; font-size: 1.1rem; padding: 1.1rem;">
               Send Visit Request on WhatsApp <i class="fa-brands fa-whatsapp" style="margin-left: 8px; font-size: 1.3rem;"></i>
             </button>

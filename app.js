@@ -328,6 +328,35 @@ function initMilestoneFinder() {
 /* ==========================================
    4. CONTACT FORM VALIDATION & INTERACTION
    ========================================== */
+/* Also save each enquiry in the school dashboard (Enquiries page).
+   Runs quietly in the background: if it fails, the Google Sheet and
+   WhatsApp still work exactly as before. No secret keys are used here. */
+const LW_PAGE_LOADED = Date.now();
+function sendToDashboard(info) {
+  try {
+    const trap = document.getElementById('lw-website');
+    const body = {
+      childName: info.childName || '',
+      parentName: info.parentName || '',
+      relation: 'Guardian',
+      phone: info.phone || '',
+      classId: info.classId || '',
+      childAge: info.childAge || '',
+      message: info.message || '',
+      kind: info.kind || 'Enquiry',
+      ref: info.ref || '',
+      website: trap ? trap.value : '',
+      t: Date.now() - LW_PAGE_LOADED
+    };
+    fetch('https://juurtxcmvvkoxegehiod.supabase.co/functions/v1/lw-enquiry', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      keepalive: true
+    }).catch(function () { /* ignore: Sheet + WhatsApp still work */ });
+  } catch (e) { /* ignore */ }
+}
+
 function initContactForm() {
   const form = document.getElementById('playschool-contact-form');
   const feedback = document.getElementById('form-feedback-message');
@@ -380,6 +409,9 @@ function initContactForm() {
 
       // Show sending feedback
       showFeedback('Saving details & connecting to WhatsApp... 🚀', 'success');
+
+      // Also add it to the school dashboard (Enquiries page)
+      sendToDashboard({ childName: studentName, parentName: parentName, phone: phone, classId: childAge, childAge: childAgeText, kind: 'Campus Visit Request', ref: enqId });
 
       // Send to Google Sheets Webhook in background
       const webhookUrl = "https://script.google.com/macros/s/AKfycbxiQRhBS2mU2Jmzgyhw7ktInBblJzIOiJt8AUoTaGD_3pGVrV49SkeVLIvPbnTQXthh/exec";
@@ -895,6 +927,9 @@ function initAiCallWidget() {
       program: prog,
       comments: `Location: ${location} | Captured via AI Voice Receptionist Aaliya`
     };
+
+    // Also add it to the school dashboard (Enquiries page)
+    sendToDashboard({ childName: student, parentName: parent, phone: phoneNum, childAge: age, message: 'Program: ' + prog + ' | City/Village: ' + location, kind: 'AI Call Lead', ref: enqId });
 
     // Send to Google Sheets Webhook
     const webhookUrl = "https://script.google.com/macros/s/AKfycbxiQRhBS2mU2Jmzgyhw7ktInBblJzIOiJt8AUoTaGD_3pGVrV49SkeVLIvPbnTQXthh/exec";
